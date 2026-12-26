@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b12"><title>CHATGPT PRO • AI Gaming Chat</title>
+<style>
+:root{--bg:#090b12;--panel:#151b27;--line:#2b3548;--red:#ff4052;--muted:#9eabba}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#39131d 0,transparent 35%),var(--bg);color:#f5f7fb;font:15px system-ui,Arial}
+header{position:sticky;top:0;background:#0b0e16ed;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:16px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:20px;font-weight:900;letter-spacing:1px}.logo span{color:var(--red)}.status{font-size:11px;color:#a9b6c9}
+main{max-width:760px;margin:auto;padding:16px;display:grid;gap:14px}.hero,.card{border:1px solid var(--line);border-radius:17px;background:var(--panel);padding:17px}
+.hero{background:linear-gradient(125deg,#35131d,#171d2a 70%);border-color:#5a2935}.eyebrow{font-size:11px;letter-spacing:2px;color:#ff9099;font-weight:800}.hero h1{font-size:27px;margin:8px 0}.hero p,.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.chat{height:52vh;min-height:280px;max-height:520px;overflow:auto;padding:12px;background:#0b1019;border:1px solid var(--line);border-radius:13px}
+.msg{max-width:92%;padding:10px 12px;border-radius:13px;margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;font-size:14px}
+.bot{background:#202a3a;color:#f1f4fa}.user{background:#47202a;margin-left:auto}
+form{display:flex;gap:8px;margin-top:10px}input{min-width:0;flex:1;background:#0c111b;color:white;border:1px solid var(--line);border-radius:11px;padding:13px;font:inherit}
+button{background:var(--red);border:0;border-radius:11px;padding:0 18px;color:white;font-weight:800;cursor:pointer}button:disabled{opacity:.55}
+.note{font-size:11px;color:var(--muted);line-height:1.5}.error{color:#ff9ba4}
+</style></head>
+<body>
+<header><div class="logo">CHATGPT <span>PRO</span></div><div class="status" id="status">● CONNECTING…</div></header>
+<main>
+<section class="hero"><div class="eyebrow">ONLINE AI GAMING ASSISTANT</div><h1>Ask. Learn. Improve.</h1><p>Ask about Free Fire weapons, fair-play practice routines, sensitivity concepts, device performance or anything else.</p></section>
+<section class="card">
+ <div class="chat" id="chat" aria-live="polite"><div class="msg bot">Hi! I'm your AI assistant. Send a message to start chatting.</div></div>
+ <form id="form"><input id="message" autocomplete="off" maxlength="2000" placeholder="Message the AI…" required><button id="send">SEND</button></form>
+ <p class="note">Requires this app's backend to be deployed and configured with an AI API key. The key stays on the server, never in this HTML file.</p>
+ <p class="note error" id="error"></p>
+</section>
+</main>
+<script>
+const chat=document.getElementById('chat'),statusEl=document.getElementById('status'),form=document.getElementById('form'),input=document.getElementById('message'),send=document.getElementById('send'),errorEl=document.getElementById('error');
+function add(text,kind){const d=document.createElement('div');d.className='msg '+kind;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+async function check(){try{const r=await fetch('/api/health');if(!r.ok)throw 0;const j=await r.json();statusEl.textContent=j.aiConfigured?'● AI SERVER READY':'● SERVER ONLINE — AI NOT CONFIGURED'}catch(e){statusEl.textContent='● SERVER NOT CONNECTED'}}
+form.addEventListener('submit',async e=>{e.preventDefault();const message=input.value.trim();if(!message)return;add(message,'user');input.value='';errorEl.textContent='';send.disabled=true;send.textContent='…';
+try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});const data=await r.json();if(!r.ok)throw new Error(data.error||'Server error');add(data.reply,'bot')}
+catch(err){errorEl.textContent='Could not reach online AI: '+err.message;add('I could not connect to the AI server. Check that the backend is deployed and configured.','bot')}
+finally{send.disabled=false;send.textContent='SEND';input.focus()}});
+check();
+</script></body></html>
